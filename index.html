@@ -1,1 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Fresh Start — For Preeti</title>
 
+  <!-- Google Fonts: Playfair Display, Inter, Caveat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-top: #121629;
+      --bg-mid: #2a2444;
+      --bg-bottom: #6b4358;
+      --gold: #f5cb86;
+      --gold-soft: #ffe5b8;
+      --cream: #fcf7f0;
+      --rose: #e8a5b2;
+      --ink: #2b2133;
+      --muted: rgba(252, 247, 240, 0.78);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--cream);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+      user-select: none;
+    }
+
+    /* Hidden YouTube Audio Host */
+    #ytPlayerHost {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+      left: -9999px;
+      top: -9999px;
+    }
+
+    /* Background Canvas for Twinkling Stars & Fireflies */
+    #skyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Soft Ambient Glow */
+    .ambient-glow {
+      position: fixed;
+      bottom: -18vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120vw;
+      height: 60vh;
+      background: radial-gradient(ellipse at center, rgba(245, 203, 134, 0.22) 0%, rgba(232, 165, 178, 0.08) 45%, transparent 72%);
+      pointer-events: none;
+      z-index: 1;
+      animation: glowPulse 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes glowPulse {
+      from { opacity: 0.75; transform: translateX(-50%) scale(1); }
+      to { opacity: 1; transform: translateX(-50%) scale(1.06); }
+    }
+
+    /* Top Navigation Bar */
+    .top-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .nav-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(252, 247, 240, 0.25);
+      background: rgba(18, 22, 41, 0.55);
+      backdrop-filter: blur(10px);
+      color: var(--cream);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.3s ease;
+    }
+
+    .nav-btn:hover {
+      transform: scale(1.05);
+      background: rgba(245, 203, 134, 0.22);
+      border-color: var(--gold);
+    }
+
+    .nav-btn.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .nav-btn.playing {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(245, 203, 134, 0.35);
+      color: var(--gold-soft);
+    }
+
+    .music-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .music-bars span {
+      width: 2.5px;
+      height: 4px;
+      background: currentColor;
+      border-radius: 2px;
+    }
+
+    .nav-btn.playing .music-bars span {
+      animation: barDance 0.8s ease-in-out infinite alternate;
+    }
+    .nav-btn.playing .music-bars span:nth-child(2) { animation-delay: 0.2s; }
+    .nav-btn.playing .music-bars span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes barDance {
+      from { height: 3px; }
+      to { height: 12px; }
+    }
+
+    /* Screens */
+    .app {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 72px 20px 36px;
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(20px) scale(0.985);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.55s;
+      overflow-y: auto;
+    }
+
+    .screen.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .heading {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(28px, 5.2vw, 44px);
+      font-weight: 400;
+      line-height: 1.15;
+      color: var(--cream);
+      margin-bottom: 10px;
+    }
+
+    .heading em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .subtext {
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 410px;
+      line-height: 1.55;
+      margin-bottom: 22px;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 28px;
+      border-radius: 999px;
+      border: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f9d89c, #e6b36a);
+      color: #26182c;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(245, 203, 134, 0.35);
+    }
+
+    .btn-glass {
+      background: rgba(252, 247, 240, 0.12);
+      color: var(--cream);
+      border: 1px solid rgba(252, 247, 240, 0.28);
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-glass:hover {
+      background: rgba(252, 247, 240, 0.22);
+      transform: translateY(-2px);
+    }
+
+    /* =========================================
+       LIVE MOVING SVG ANIMATIONS
+       ========================================= */
+    .svg-stage {
+      width: min(340px, 86vw);
+      margin: 6px 0 20px;
+      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.4));
+    }
+
+    .sun-rise {
+      transform-origin: 170px 145px;
+      animation: sunFloat 5s ease-in-out infinite alternate;
+    }
+
+    @keyframes sunFloat {
+      from { transform: translateY(8px) scale(0.97); }
+      to { transform: translateY(-6px) scale(1.03); }
+    }
+
+    .sun-rays {
+      transform-origin: 170px 128px;
+      animation: spinSlow 24s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .cloud-drift-1 {
+      animation: driftRight 9s ease-in-out infinite alternate;
+    }
+
+    .cloud-drift-2 {
+      animation: driftLeft 11s ease-in-out infinite alternate;
+    }
+
+    @keyframes driftRight {
+      from { transform: translateX(-10px); }
+      to { transform: translateX(12px); }
+    }
+
+    @keyframes driftLeft {
+      from { transform: translateX(10px); }
+      to { transform: translateX(-12px); }
+    }
+
+    .lantern-float-1 { animation: lanternBob 4.2s ease-in-out infinite alternate; }
+    .lantern-float-2 { animation: lanternBob 5.1s ease-in-out infinite alternate-reverse; }
+    .lantern-float-3 { animation: lanternBob 4.6s ease-in-out 0.6s infinite alternate; }
+
+    @keyframes lanternBob {
+      from { transform: translateY(6px) rotate(-3deg); }
+      to { transform: translateY(-10px) rotate(3deg); }
+    }
+
+    .sprout-sway {
+      transform-origin: 120px 180px;
+      animation: sway 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes sway {
+      from { transform: rotate(-4deg); }
+      to { transform: rotate(4deg); }
+    }
+
+    /* =========================================
+       SCREEN 2: LET GO OF THE PAST (LANTERNS)
+       ========================================= */
+    .worry-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      max-width: 440px;
+      margin: 10px 0 24px;
+    }
+
+    .worry-chip {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(252, 247, 240, 0.25);
+      background: rgba(18, 22, 41, 0.55);
+      color: var(--cream);
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.65s ease, opacity 0.65s ease, background 0.2s ease;
+    }
+
+    .worry-chip:hover {
+      background: rgba(232, 165, 178, 0.22);
+      border-color: var(--rose);
+    }
+
+    .worry-chip.released {
+      transform: translateY(-140px) scale(0.7) rotate(-6deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* =========================================
+       SCREEN 3: INTERACTIVE PROMISES (FLIP CARDS)
+       ========================================= */
+    .cards-grid {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      max-width: 680px;
+      margin: 10px 0 26px;
+    }
+
+    .flip-card {
+      width: 170px;
+      height: 170px;
+      perspective: 900px;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .flip-front {
+      background: rgba(252, 247, 240, 0.95);
+      color: var(--ink);
+      border: 2px dashed rgba(107, 67, 88, 0.28);
+    }
+
+    .flip-back {
+      background: linear-gradient(145deg, #fff5e6, #f4dfbe);
+      color: var(--ink);
+      transform: rotateY(180deg);
+      font-family: 'Caveat', cursive;
+      font-size: 21px;
+      line-height: 1.25;
+      border: 2px solid var(--gold);
+    }
+
+    .flip-label {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #7c5b6e;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* =========================================
+       SCREEN 4: PERSONAL LETTER
+       ========================================= */
+    .letter-card {
+      width: min(410px, 90vw);
+      background: linear-gradient(180deg, #fcf6eb 0%, #f3e6d3 100%);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 26px 24px 22px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.48);
+      text-align: left;
+      margin: 10px 0 22px;
+      position: relative;
+    }
+
+    .letter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed rgba(107, 67, 88, 0.25);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 20px;
+      color: #5b3248;
+    }
+
+    .letter-to {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #845f72;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .letter-body {
+      font-family: 'Caveat', cursive;
+      font-size: 22px;
+      line-height: 1.42;
+      color: #2b2133;
+      min-height: 165px;
+      white-space: pre-line;
+    }
+
+    .letter-sign {
+      margin-top: 14px;
+      text-align: right;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #845f72;
+      font-weight: 600;
+    }
+
+    @media (max-width: 520px) {
+      .flip-card { width: 148px; height: 148px; }
+      .letter-body { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="ytPlayerHost" aria-hidden="true"></div>
+  <canvas id="skyCanvas"></canvas>
+  <div class="ambient-glow"></div>
+
+  <!-- Top Navigation -->
+  <nav class="top-nav">
+    <button id="backBtn" class="nav-btn hidden" aria-label="Go back">← Back</button>
+
+    <button id="musicBtn" class="nav-btn" aria-label="Toggle music">
+      <span class="music-bars"><span></span><span></span><span></span></span>
+      <span id="musicLabel">Music: Off</span>
+    </button>
+  </nav>
+
+  <main class="app">
+
+    <!-- =====================================
+         SCREEN 1: WELCOME / SUNRISE SVG
+         ===================================== -->
+    <section id="screen-1" class="screen active">
+      <div class="eyebrow">HAPPY NEW YEAR 2027</div>
+      <h1 class="heading">A fresh start for <em>Preeti</em></h1>
+      <p class="subtext">Made with care by Gourav — because you deserve a lighter, brighter, and happier year ahead.</p>
+
+      <!-- Live Moving SVG: Rising Sun & Drifting Clouds -->
+      <div class="svg-stage">
+        <svg viewBox="0 0 340 200" width="100%" height="auto" aria-label="Rising sun illustration">
+          <defs>
+            <linearGradient id="sunGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffe7b3" />
+              <stop offset="100%" stop-color="#f2a679" />
+            </linearGradient>
+            <linearGradient id="hillGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3c2b4f" />
+              <stop offset="100%" stop-color="#1e172c" />
+            </linearGradient>
+          </defs>
+
+          <!-- Rotating Sun Rays -->
+          <g class="sun-rays" stroke="rgba(245,203,134,0.35)" stroke-width="2" stroke-linecap="round">
+            <line x1="170" y1="44" x2="170" y2="62" />
+            <line x1="170" y1="194" x2="170" y2="212" />
+            <line x1="86" y1="128" x2="104" y2="128" />
+            <line x1="236" y1="128" x2="254" y2="128" />
+            <line x1="112" y1="70" x2="125" y2="83" />
+            <line x1="215" y1="173" x2="228" y2="186" />
+            <line x1="228" y1="70" x2="215" y2="83" />
+            <line x1="125" y1="173" x2="112" y2="186" />
+          </g>
+
+          <!-- Rising Sun -->
+          <g class="sun-rise">
+            <circle cx="170" cy="130" r="46" fill="url(#sunGrad)" />
+            <circle cx="170" cy="130" r="58" fill="rgba(245,203,134,0.16)" />
+          </g>
+
+          <!-- Drifting Clouds -->
+          <g class="cloud-drift-1" fill="rgba(252,247,240,0.85)">
+            <ellipse cx="92" cy="96" rx="28" ry="11" />
+            <circle cx="80" cy="88" r="13" />
+            <circle cx="100" cy="86" r="16" />
+          </g>
+
+          <g class="cloud-drift-2" fill="rgba(252,247,240,0.68)">
+            <ellipse cx="252" cy="82" rx="24" ry="9" />
+            <circle cx="242" cy="76" r="10" />
+            <circle cx="258" cy="74" r="12" />
+          </g>
+
+          <!-- Horizon Hills -->
+          <path d="M0 155 Q95 118 190 152 T340 144 L340 200 L0 200 Z" fill="url(#hillGrad)" />
+          <path d="M0 168 Q120 140 230 168 T340 158 L340 200 L0 200 Z" fill="#171224" />
+        </svg>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-pill btn-gold" onclick="startJourney()">Begin 2027 →</button>
+      </div>
+    </section>
+
+    <!-- =====================================
+         SCREEN 2: RELEASE PAST MISERIES
+         ===================================== -->
+    <section id="screen-2" class="screen">
+      <div class="eyebrow">LEAVE IT IN 2026</div>
+      <h1 class="heading">Let the heavy days <em>float away</em></h1>
+      <p class="subtext">Tap each one to send it off into the night sky and make room for peace.</p>
+
+      <!-- Live Moving SVG: Floating Sky Lanterns -->
+      <div class="svg-stage" style="max-width:280px; margin:0 0 10px;">
+        <svg viewBox="0 0 280 120" width="100%" height="auto">
+          <g class="lantern-float-1">
+            <rect x="44" y="34" width="28" height="36" rx="10" fill="#f5cb86" opacity="0.9" />
+            <circle cx="58" cy="60" r="6" fill="#fff6e0" />
+            <line x1="58" y1="70" x2="58" y2="82" stroke="#f5cb86" stroke-width="1.5" />
+          </g>
+          <g class="lantern-float-2">
+            <rect x="126" y="18" width="32" height="42" rx="12" fill="#f2a679" opacity="0.92" />
+            <circle cx="142" cy="48" r="7" fill="#fff6e0" />
+            <line x1="142" y1="60" x2="142" y2="74" stroke="#f5cb86" stroke-width="1.5" />
+          </g>
+          <g class="lantern-float-3">
+            <rect x="208" y="38" width="26" height="34" rx="10" fill="#ffe5b8" opacity="0.88" />
+            <circle cx="221" cy="62" r="5" fill="#fff6e0" />
+            <line x1="221" y1="72" x2="221" y2="84" stroke="#f5cb86" stroke-width="1.5" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="worry-chips" id="worryChips">
+        <button class="worry-chip" onclick="releaseWorry(this)">Past hurt</button>
+        <button class="worry-chip" onclick="releaseWorry(this)">Overthinking</button>
+        <button class="worry-chip" onclick="releaseWorry(this)">Self-doubt</button>
+        <button class="worry-chip" onclick="releaseWorry(this)">Bad days</button>
+        <button class="worry-chip" onclick="releaseWorry(this)">Old stress</button>
+      </div>
+
+      <p class="eyebrow" id="releasedCount" style="margin-bottom:16px;">0 of 5 released</p>
+
+      <div class="btn-row">
+        <button class="btn-pill btn-gold" id="toPromisesBtn" onclick="goToScreen(3)">Next chapter →</button>
+      </div>
+    </section>
+
+    <!-- =====================================
+         SCREEN 3: MOTIVATION & PROMISES
+         ===================================== -->
+    <section id="screen-3" class="screen">
+      <div class="eyebrow">A NEW BEGINNING</div>
+      <h1 class="heading">You don't have to do it <em>alone</em></h1>
+      <p class="subtext">Tap each card to flip it open.</p>
+
+      <div class="cards-grid">
+        <button class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <svg width="46" height="46" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="22" fill="#ffe8c2" />
+                <path d="M32 14v6M32 44v6M14 32h6M44 32h6" stroke="#d99a4a" stroke-width="3" stroke-linecap="round" />
+              </svg>
+              <span class="flip-label">Card 1</span>
+            </div>
+            <div class="flip-face flip-back">Every sunrise is a quiet reset. Leave the old pain behind.</div>
+          </div>
+        </button>
+
+        <button class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <svg width="46" height="46" viewBox="0 0 64 64">
+                <path d="M32 50V26M32 34c-8-10-18-8-18-2 0 7 10 9 18 2zM32 30c8-10 18-8 18-2 0 7-10 9-18 2z" stroke="#5b3248" stroke-width="3" fill="#e8a5b2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span class="flip-label">Card 2</span>
+            </div>
+            <div class="flip-face flip-back">You are stronger than everything you survived in 2026.</div>
+          </div>
+        </button>
+
+        <button class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <svg width="46" height="46" viewBox="0 0 64 64">
+                <path d="M32 48s-16-10-16-20a9 9 0 0 1 16-5 9 9 0 0 1 16 5c0 10-16 20-16 20z" fill="#e8a5b2" stroke="#5b3248" stroke-width="2.5" />
+              </svg>
+              <span class="flip-label">Card 3</span>
+            </div>
+            <div class="flip-face flip-back">Whenever you need help, I'm right here to support you.</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-pill btn-gold" onclick="openLetterScreen()">Read my note →</button>
+      </div>
+    </section>
+
+    <!-- =====================================
+         SCREEN 4: PERSONAL NOTE FROM GOURAV
+         ===================================== -->
+    <section id="screen-4" class="screen">
+      <div class="eyebrow">A NOTE FOR 2027</div>
+      <h1 class="heading">From <em>Gourav</em> to Preeti</h1>
+
+      <!-- Live Moving SVG: Swaying Sprout (New Growth) -->
+      <div style="width:90px; margin-top:-6px; margin-bottom:6px;">
+        <svg viewBox="0 0 240 200" width="100%" height="auto">
+          <g class="sprout-sway">
+            <path d="M120 180 Q118 125 120 82" stroke="#f5cb86" stroke-width="6" fill="none" stroke-linecap="round" />
+            <path d="M120 120 C76 90 66 56 96 52 C112 50 120 82 120 120 Z" fill="#a8d5ba" />
+            <path d="M120 104 C164 74 176 42 146 38 C130 36 120 68 120 104 Z" fill="#81c29f" />
+          </g>
+          <ellipse cx="120" cy="180" rx="46" ry="8" fill="rgba(245,203,134,0.28)" />
+        </svg>
+      </div>
+
+      <div class="letter-card">
+        <div class="letter-header">
+          <span>Happy New Year</span>
+          <span style="font-size:14px;opacity:.65;">2027</span>
+        </div>
+        <div class="letter-to">DEAR PREETI,</div>
+        <div class="letter-body" id="letterBody"></div>
+        <div class="letter-sign">— GOURAV</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-pill btn-glass" onclick="replayNote()">Replay note ↺</button>
+        <button class="btn-pill btn-gold" onclick="goToScreen(1)">Back to start</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================
+       NAVIGATION
+       ========================================= */
+    let currentScreen = 1;
+    const historyStack = [];
+
+    function goToScreen(num, push = true) {
+      if (num === currentScreen) return;
+      if (push && currentScreen !== 1) historyStack.push(currentScreen);
+
+      document.getElementById(`screen-${currentScreen}`).classList.remove('active');
+      document.getElementById(`screen-${num}`).classList.add('active');
+      currentScreen = num;
+
+      const backBtn = document.getElementById('backBtn');
+      if (currentScreen === 1) backBtn.classList.add('hidden');
+      else backBtn.classList.remove('hidden');
+    }
+
+    document.getElementById('backBtn').addEventListener('click', () => {
+      if (historyStack.length > 0) goToScreen(historyStack.pop(), false);
+      else goToScreen(Math.max(1, currentScreen - 1), false);
+    });
+
+    function startJourney() {
+      goToScreen(2);
+      if (!isMusicPlaying) startMusic();
+    }
+
+    /* =========================================
+       RELEASE WORRIES
+       ========================================= */
+    let released = 0;
+    function releaseWorry(btn) {
+      if (btn.classList.contains('released')) return;
+      btn.classList.add('released');
+      released++;
+      const counter = document.getElementById('releasedCount');
+      counter.textContent = released >= 5
+        ? 'All 5 released — welcome to 2027'
+        : `${released} of 5 released`;
+    }
+
+    /* =========================================
+       TYPEWRITER NOTE
+       ========================================= */
+    const messageText = `I know we've just started talking, but I really wanted to wish you a very Happy New Year!
+
+Please leave all past miseries and heavy moments behind in 2026. This year is a brand new chance to smile more, breathe easier, and start a new life full of peace and good energy.
+
+Whatever you need — a friend to listen, a little push on tough days, or help with anything at all — I'm here to help you with everything. Wishing you the brightest 2027!`;
+
+    let typeTimer = null;
+
+    function openLetterScreen() {
+      goToScreen(4);
+      replayNote();
+    }
+
+    function replayNote() {
+      clearInterval(typeTimer);
+      const body = document.getElementById('letterBody');
+      body.textContent = '';
+      let i = 0;
+      typeTimer = setInterval(() => {
+        body.textContent += messageText.charAt(i);
+        i++;
+        if (i >= messageText.length) clearInterval(typeTimer);
+      }, 22);
+    }
+
+    /* =========================================
+       YOUTUBE MUSIC (Tu Mil Jaaye — from 15s)
+       ========================================= */
+    const YT_VIDEO_ID = '113i_R6bmzM';
+    const START_SECONDS = 15;
+
+    let ytPlayer = null;
+    let ytReady = false;
+    let hasStartedFrom15s = false;
+    let isMusicPlaying = false;
+    let pendingPlay = false;
+
+    // Fallback calm synth only if YouTube embed cannot load
+    let audioCtx = null;
+    let melodyTimer = null;
+    const notes = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 293.66, 349.23, 440.00, 523.25];
+    let noteIndex = 0;
+
+    function setMusicUi(playing) {
+      isMusicPlaying = playing;
+      const btn = document.getElementById('musicBtn');
+      const label = document.getElementById('musicLabel');
+      btn.classList.toggle('playing', playing);
+      label.textContent = playing ? 'Music: On' : 'Music: Off';
+    }
+
+    function playFallbackChime(freq) {
+      if (!audioCtx || !isMusicPlaying) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.05, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 2.5);
+    }
+
+    function startFallbackSynth() {
+      stopFallbackSynth();
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      playFallbackChime(notes[noteIndex % notes.length]);
+      noteIndex++;
+      melodyTimer = setInterval(() => {
+        playFallbackChime(notes[noteIndex % notes.length]);
+        noteIndex++;
+      }, 1250);
+    }
+
+    function stopFallbackSynth() {
+      clearInterval(melodyTimer);
+      melodyTimer = null;
+    }
+
+    function initYouTubePlayer() {
+      if (ytPlayer || !window.YT || !window.YT.Player) return;
+      ytPlayer = new YT.Player('ytPlayerHost', {
+        videoId: YT_VIDEO_ID,
+        playerVars: {
+          start: START_SECONDS,
+          autoplay: 0,
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1
+        },
+        events: {
+          onReady: () => {
+            ytReady = true;
+            if (pendingPlay) {
+              pendingPlay = false;
+              playYouTubeFrom15s();
+            }
+          },
+          onStateChange: (e) => {
+            if (e.data === YT.PlayerState.PLAYING) {
+              stopFallbackSynth();
+              setMusicUi(true);
+            } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
+              setMusicUi(false);
+            }
+          },
+          onError: () => {
+            if (pendingPlay || isMusicPlaying) {
+              pendingPlay = false;
+              setMusicUi(true);
+              startFallbackSynth();
+            }
+          }
+        }
+      });
+    }
+
+    window.onYouTubeIframeAPIReady = initYouTubePlayer;
+
+    (function loadYouTubeApi() {
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    })();
+
+    function playYouTubeFrom15s() {
+      if (!ytReady || !ytPlayer) {
+        pendingPlay = true;
+        setMusicUi(true);
+        return;
+      }
+      if (!hasStartedFrom15s) {
+        ytPlayer.seekTo(START_SECONDS, true);
+        hasStartedFrom15s = true;
+      }
+      ytPlayer.playVideo();
+      setMusicUi(true);
+    }
+
+    function startMusic() {
+      playYouTubeFrom15s();
+    }
+
+    function stopMusic() {
+      pendingPlay = false;
+      stopFallbackSynth();
+      if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+        ytPlayer.pauseVideo();
+      }
+      setMusicUi(false);
+    }
+
+    function toggleMusic() {
+      if (isMusicPlaying) stopMusic();
+      else startMusic();
+    }
+
+    document.getElementById('musicBtn').addEventListener('click', toggleMusic);
+
+    /* =========================================
+       TWINKLING STARS & FIREFLIES CANVAS
+       ========================================= */
+    const canvas = document.getElementById('skyCanvas');
+    const ctx = canvas.getContext('2d');
+    const stars = [];
+
+    function resizeSky() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeSky);
+    resizeSky();
+
+    for (let i = 0; i < 60; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.8 + 0.4,
+        speed: Math.random() * 0.25 + 0.05,
+        alpha: Math.random() * 0.7 + 0.2,
+        twinkle: Math.random() * 0.02 + 0.005
+      });
+    }
+
+    function drawSky() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach(s => {
+        s.y -= s.speed;
+        s.alpha += Math.sin(Date.now() * s.twinkle) * 0.008;
+        if (s.y < -6) {
+          s.y = canvas.height + 6;
+          s.x = Math.random() * canvas.width;
+        }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(252, 240, 210, ${Math.max(0.15, Math.min(0.95, s.alpha))})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(drawSky);
+    }
+    drawSky();
+  </script>
+</body>
+</html>
